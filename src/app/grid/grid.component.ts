@@ -65,6 +65,8 @@ export class GridComponent implements OnInit, OnDestroy {
   controlMode: ControlMode = load<ControlMode>('controlMode', 'async');
   showView = load<boolean>('showView', false);
   viewRadius = load<number>('viewRadius', 2);
+  /** The map is always full-size; the side panel is an overlay toggled with Shift. */
+  infoOpen = false;
   restartOptions: RestartOptions = load<RestartOptions>('restartOptions', {
     mapNumber: 0, seed: null, overrideConfig: false, config: {...DEFAULT_CONFIG},
   });
@@ -229,9 +231,9 @@ export class GridComponent implements OnInit, OnDestroy {
     if (!this.cols || !this.rows) {
       return;
     }
-    const sideBySide = window.innerWidth >= 1100;
-    const availableWidth = window.innerWidth - (sideBySide ? 380 : 0) - 40 - this.cols;
-    const availableHeight = sideBySide ? window.innerHeight - 170 - this.rows : Number.POSITIVE_INFINITY;
+    // The info panel is an overlay, so the map may use the whole viewport width.
+    const availableWidth = window.innerWidth - 40 - this.cols;
+    const availableHeight = window.innerHeight - 170 - this.rows;
     const size = Math.floor(Math.min(availableWidth / this.cols, availableHeight / this.rows));
     this.tileSize = Math.max(16, Math.min(64, size));
   }
@@ -255,6 +257,17 @@ export class GridComponent implements OnInit, OnDestroy {
     const target = event.target as HTMLElement | null;
     const tag = target?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) {
+      return;
+    }
+
+    if (event.key === 'Shift') {
+      if (!event.repeat) {
+        this.toggleInfo();
+      }
+      return;
+    }
+    if (event.code === 'Escape' && this.infoOpen) {
+      this.infoOpen = false;
       return;
     }
 
@@ -325,6 +338,10 @@ export class GridComponent implements OnInit, OnDestroy {
     save('showView', this.showView);
     save('viewRadius', this.viewRadius);
     this.rebuildBoard();
+  }
+
+  toggleInfo(): void {
+    this.infoOpen = !this.infoOpen;
   }
 
   // ---------------------------------------------------------------- sessions

@@ -19,6 +19,11 @@
 
   <span class="spacer"></span>
 
+  <button mat-stroked-button (click)="toggleInfo()" [attr.aria-expanded]="infoOpen"
+          title="Show or hide the info panel (Shift)">
+    <mat-icon>info_outline</mat-icon> Info
+  </button>
+
   <button mat-flat-button color="primary" (click)="openRestartDialog()" title="Start or reset this session (R)">
     <mat-icon>restart_alt</mat-icon> New episode
   </button>
@@ -66,8 +71,18 @@
       <span class="muted small pos">Player at {{ playerPosition }}</span>
     </div>
   </section>
+</main>
 
-  <aside class="side">
+<div class="scrim" *ngIf="infoOpen" (click)="infoOpen = false"></div>
+
+<aside class="side" [class.open]="infoOpen" [attr.aria-hidden]="!infoOpen" aria-label="Game info panel">
+  <div class="side-head">
+    <span class="label">Info</span>
+    <button mat-icon-button class="close" (click)="infoOpen = false" title="Close (Esc)" aria-label="Close info">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
     <app-hud [state]="state" [mapNumber]="mapNumber" [log]="log"></app-hud>
 
     <section class="card">
@@ -90,6 +105,7 @@
         <span><kbd>Space</kbd> wait</span>
         <span><kbd>R</kbd> new episode</span>
         <span><kbd>V</kbd> agent view</span>
+        <span><kbd>Shift</kbd> or <kbd>Esc</kbd> close info</span>
       </div>
     </section>
 
@@ -106,4 +122,3 @@
         <code>.</code> <code>:</code> <code>&lt;</code> <code>^</code></p>
     </details>
   </aside>
-</main>
