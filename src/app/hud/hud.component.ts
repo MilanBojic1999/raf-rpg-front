@@ -17,6 +17,7 @@ const EVENT_CLASSES: { [kind: string]: string } = {
   SOLD: 'ev-gold',
   GATE_OPENED: 'ev-gold',
   ROBBED: 'ev-bad',
+  ROBBED_GOLD: 'ev-bad',
   OUT_OF_TIME: 'ev-bad',
   GATE_REFUSED: 'ev-warn',
   BLOCKED: 'ev-muted',
